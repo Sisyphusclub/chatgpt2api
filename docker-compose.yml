@@ -1,0 +1,96 @@
+name: chatgpt2api
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${CHATGPT2API_IMAGE:-chatgpt2api:latest}
+    container_name: chatgpt2api
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 360s
+    shm_size: 256mb
+    ports:
+      - "${CHATGPT2API_BIND_ADDRESS:-127.0.0.1}:${CHATGPT2API_PORT:-8000}:80"
+    volumes:
+      - ./data:/app/data
+      - ./config.json:/app/config.json
+      # Optional: mount an external image proxy list file when using CHATGPT2API_IMAGE_PROXY_FILE
+      # - ./image-proxies.txt:/app/extra-image-proxies.txt:ro
+    environment:
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-json}
+      CHATGPT2API_AUTH_KEY: ${CHATGPT2API_AUTH_KEY:?CHATGPT2API_AUTH_KEY must be set}
+      CHATGPT2API_BASE_URL: ${CHATGPT2API_BASE_URL:-}
+
+      # Image proxy pool & egress routing
+      CHATGPT2API_IMAGE_PROXY_URL: ${CHATGPT2API_IMAGE_PROXY_URL:-}
+      CHATGPT2API_IMAGE_PROXY_URLS: ${CHATGPT2API_IMAGE_PROXY_URLS:-}
+      CHATGPT2API_IMAGE_PROXY_FILE: ${CHATGPT2API_IMAGE_PROXY_FILE:-}
+      CHATGPT2API_IMAGE_PROXY_LOCAL_HOST: ${CHATGPT2API_IMAGE_PROXY_LOCAL_HOST:-172.20.0.1}
+      CHATGPT2API_IMAGE_PROXY_LOCAL_PORT_START: ${CHATGPT2API_IMAGE_PROXY_LOCAL_PORT_START:-}
+      CHATGPT2API_IMAGE_PROXY_POOL_SIZE: ${CHATGPT2API_IMAGE_PROXY_POOL_SIZE:-1}
+      CHATGPT2API_IMAGE_PROXY_PER_SESSION_CONCURRENCY: ${CHATGPT2API_IMAGE_PROXY_PER_SESSION_CONCURRENCY:-2000}
+      CHATGPT2API_IMAGE_ACCOUNT_REMOTE_PREFLIGHT: ${CHATGPT2API_IMAGE_ACCOUNT_REMOTE_PREFLIGHT:-1}
+
+      # Optional group-scoped R2 storage & direct-egress canary
+      CHATGPT2API_R2_TARGET_GROUP: ${CHATGPT2API_R2_TARGET_GROUP:-}
+      CHATGPT2API_R2_PUBLIC_BASE_URL: ${CHATGPT2API_R2_PUBLIC_BASE_URL:-}
+      CHATGPT2API_GROUP_DIRECT_PERCENT: ${CHATGPT2API_GROUP_DIRECT_PERCENT:-0}
+
+      # Optional local S3/MinIO object storage (set CHATGPT2API_LOCAL_OBJECT_STORAGE=1 to enable)
+      CHATGPT2API_LOCAL_OBJECT_STORAGE: ${CHATGPT2API_LOCAL_OBJECT_STORAGE:-0}
+      LOCAL_IMAGE_S3_ENDPOINT: ${LOCAL_IMAGE_S3_ENDPOINT:-}
+      LOCAL_IMAGE_S3_ACCESS_KEY: ${LOCAL_IMAGE_S3_ACCESS_KEY:-}
+      LOCAL_IMAGE_S3_SECRET_KEY: ${LOCAL_IMAGE_S3_SECRET_KEY:-}
+      LOCAL_IMAGE_S3_BUCKET: ${LOCAL_IMAGE_S3_BUCKET:-}
+      LOCAL_IMAGE_PUBLIC_BASE_URL: ${LOCAL_IMAGE_PUBLIC_BASE_URL:-}
+
+      # Optional native async image adapter
+      CHATGPT2API_IMAGE_NATIVE_URL: ${CHATGPT2API_IMAGE_NATIVE_URL:-}
+      CHATGPT2API_IMAGE_NATIVE_TOKEN: ${CHATGPT2API_IMAGE_NATIVE_TOKEN:-}
+      CHATGPT2API_IMAGE_NATIVE_MODELS: ${CHATGPT2API_IMAGE_NATIVE_MODELS:-}
+      CHATGPT2API_IMAGE_NATIVE_GPT_IMAGE_2_ALIAS: ${CHATGPT2API_IMAGE_NATIVE_GPT_IMAGE_2_ALIAS:-gpt-image-2.5-flare-async}
+      CHATGPT2API_IMAGE_NATIVE_TIMEOUT_SECONDS: ${CHATGPT2API_IMAGE_NATIVE_TIMEOUT_SECONDS:-300}
+      CHATGPT2API_IMAGE_NATIVE_POLL_INTERVAL_SECONDS: ${CHATGPT2API_IMAGE_NATIVE_POLL_INTERVAL_SECONDS:-1}
+
+      # High-concurrency tuning
+      IMAGE_VALIDATION_CONCURRENCY: "${IMAGE_VALIDATION_CONCURRENCY:-64}"
+      IMAGE_URL_FETCH_CONCURRENCY: "${IMAGE_URL_FETCH_CONCURRENCY:-2000}"
+      IMAGE_HANDLER_CONCURRENCY: ${IMAGE_HANDLER_CONCURRENCY:-2000}
+      IMAGE_HANDLER_MAX_CONCURRENCY: ${IMAGE_HANDLER_MAX_CONCURRENCY:-2000}
+      IMAGE_HANDLER_QUEUE_LIMIT: ${IMAGE_HANDLER_QUEUE_LIMIT:-256}
+      IMAGE_PREPARE_EMPTY_CONDUIT_RETRIES: ${IMAGE_PREPARE_EMPTY_CONDUIT_RETRIES:-4}
+
+      # Optional database / git storage backends
+      # DATABASE_URL: postgresql://user:password@host:5432/dbname
+      # GIT_REPO_URL: https://github.com/user/repo.git
+      # GIT_TOKEN: ghp_xxxxxxxxxxxx
+      # GIT_BRANCH: main
+      # GIT_FILE_PATH: accounts.json
+    mem_limit: ${CHATGPT2API_MEMORY_LIMIT:-3g}
+    memswap_limit: ${CHATGPT2API_MEMSWAP_LIMIT:-3g}
+    oom_score_adj: 500
+    pids_limit: 8192
+    sysctls:
+      net.core.somaxconn: 65535
+      net.ipv4.ip_local_port_range: "10240 65535"
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,pathlib,urllib.request; p=os.environ.get('CHATGPT2API_IMAGE_PROXY_FILE'); p and pathlib.Path(p).read_text(encoding='utf-8'); urllib.request.urlopen('http://127.0.0.1/health?format=json', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s

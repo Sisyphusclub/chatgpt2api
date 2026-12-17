@@ -1,0 +1,115 @@
+{
+  "auth-key": "chatgpt2api",
+  "refresh_account_interval_minute": 5,
+  "image_retention_days": 15,
+  "image_poll_timeout_secs": 300,
+  "image_result_timeout_secs": 300,
+  "image_download_timeout_secs": 90,
+  "image_download_attempts": 3,
+  "image_download_direct_first": true,
+  "image_upload_direct_first": true,
+  "auto_remove_rate_limited_accounts": false,
+  "auto_remove_invalid_accounts": true,
+  "log_levels": [
+    "info",
+    "warning",
+    "error"
+  ],
+  "proxy": "",
+  "proxy_runtime": {
+    "enabled": false,
+    "egress_mode": "single_proxy",
+    "proxy_url": "",
+    "resource_proxy_url": "",
+    "skip_ssl_verify": false,
+    "reset_session_status_codes": [
+      403
+    ],
+    "clearance": {
+      "enabled": false,
+      "mode": "none",
+      "cf_cookies": "",
+      "cf_clearance": "",
+      "user_agent": "",
+      "browser": "chrome",
+      "flaresolverr_url": "",
+      "timeout_sec": 60,
+      "refresh_interval": 3600,
+      "warm_up_on_start": false
+    }
+  },
+  "base_url": "",
+  "sensitive_words": [],
+  "global_system_prompt": "",
+  "ai_review": {
+    "enabled": false,
+    "base_url": "",
+    "api_key": "",
+    "model": "",
+    "prompt": ""
+  },
+  "backup": {
+    "enabled": false,
+    "provider": "cloudflare_r2",
+    "account_id": "",
+    "access_key_id": "",
+    "secret_access_key": "",
+    "bucket": "",
+    "prefix": "backups",
+    "interval_minutes": 1440,
+    "rotation_keep": 10,
+    "encrypt": false,
+    "passphrase": "",
+    "include": {
+      "config": true,
+      "register": true,
+      "cpa": true,
+      "sub2api": true,
+      "logs": true,
+      "image_tasks": true,
+      "accounts_snapshot": true,
+      "auth_keys_snapshot": true,
+      "images": false
+    }
+  },
+  "image_account_concurrency": 1,
+  "image_success_cooldown_secs": 3600,
+  "image_parallel_generation": true,
+  "image_poll_interval_secs": 10,
+  "image_poll_initial_wait_secs": 10,
+  "image_storage": {
+    "enabled": false,
+    "mode": "local",
+    "webdav_url": "",
+    "webdav_username": "",
+    "webdav_password": "",
+    "webdav_root_path": "chatgpt2api/images",
+    "public_base_url": "",
+    "local_cache_hours": 2,
+    "local_cache_max_mb": 20480,
+    "upload_workers": 4
+  },
+  "image_min_free_mb": 10240,
+  "chat_completion_cache": {
+    "enabled": true,
+    "ttl_seconds": 60,
+    "max_entries": 256,
+    "dedupe_inflight": true,
+    "stream_cache": true,
+    "normalize_messages": true,
+    "drop_adjacent_duplicates": true,
+    "drop_assistant_history": false
+  },
+  "image_settle_enabled": false,
+  "image_check_before_hit_enabled": false,
+  "image_settle_secs": 2,
+  "auto_relogin_after_refresh": false,
+  "image_timeout_retry_secs": 30,
+  "third_party_apps": {
+    "infinite_canvas": {
+      "enabled": false,
+      "url": ""
+    }
+  },
+  "image_remove_conversation_after_result": true
+}

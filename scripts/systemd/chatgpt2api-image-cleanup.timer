@@ -1,0 +1,12 @@
+[Unit]
+Description=Check chatgpt2api image storage every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Persistent=false
+AccuracySec=10s
+Unit=chatgpt2api-image-cleanup.service
+
+[Install]
+WantedBy=timers.target

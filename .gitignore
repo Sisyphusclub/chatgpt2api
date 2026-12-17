@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+
+# Runtime & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.private
+*.private.*
+.local-object-*.env
+.sentinel-solver.env
+.new-api-admin-token
+image-proxies.txt
+extra-image-proxies.txt
+data/
+object-data/
+web_dist/
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

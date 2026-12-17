@@ -1,0 +1,11 @@
+[Unit]
+Description=Prune oldest chatgpt2api images before disk space runs low
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/chatgpt2api
+ExecStart=/usr/bin/python3 /opt/chatgpt2api/scripts/cleanup_images.py --min-free-gib 20 --target-free-gib 30
+TimeoutStartSec=15min
+UMask=0077

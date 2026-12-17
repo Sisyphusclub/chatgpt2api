@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+*.private*
+data
+object-data
+tests
+docs
+web/node_modules
+web/.next
+web/out
+__pycache__
+*.pyc
+.DS_Store
+image-proxies.txt

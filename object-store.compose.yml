@@ -1,0 +1,32 @@
+name: chatgpt2api-objects
+
+services:
+  object-store:
+    image: minio/minio:latest
+    container_name: chatgpt2api-object-store
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set}
+    command: [server, /data, --console-address, ":9001"]
+    ports:
+      - "127.0.0.1:19000:9000"
+    volumes:
+      - ./object-data:/data
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 1024
+    sysctls:
+      net.core.somaxconn: 65535
+      net.ipv4.ip_local_port_range: "10240 65535"
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "3"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/minio/health/ready]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
